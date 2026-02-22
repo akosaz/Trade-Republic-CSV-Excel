@@ -62,7 +62,7 @@ function xlsxDL(rows, name) {
           // Try other date formats (DD Month YYYY)
           const m = dateValue.match(/(\d{1,2})\s+([^\s.]+)\.?\s+(\d{4})/);
           if (m) {
-            const d = new Date(+m[3], month[strip(m[2])] || 0, +m[1]);
+            const d = new Date(+m[3], monthIndex(strip(m[2])) || 0, +m[1]);
             const key = o.date ? 'date' : (o.datum ? 'datum' : 'priceDate');
             o[key] = { v: d, t: 'd', z: 'dd.mm.yyyy' };
           }
@@ -71,9 +71,9 @@ function xlsxDL(rows, name) {
       
       // Format money values
       moneyKeys.forEach((k) => {
-        if (o[k]) {
-          const num = parseFloat(o[k].replace(/\./g, '').replace(/,/, '.'));
-          if (!isNaN(num)) o[k] = { v: num, t: 'n', z: '#,##0.00 "€"' };
+        if (o[k] && typeof o[k] === 'string') {
+          const num = parseEuropeanNumber(o[k]);
+          if (num !== null) o[k] = { v: num, t: 'n', z: '#,##0.00 "€"' };
         }
       });
       

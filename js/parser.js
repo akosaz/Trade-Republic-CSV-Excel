@@ -541,30 +541,6 @@ function calculatePortfolioColumnBoundaries(headers) {
   };
 }
 
-// Helper function to group items into lines by Y-coordinate
-function groupItemsIntoLines(items, eps = 1) {
-  const rows = new Map();
-  for (const it of items) {
-    const y = Math.round(it.y / eps) * eps;
-    if (!rows.has(y)) rows.set(y, []);
-    rows.get(y).push(it);
-  }
-  const lines = [];
-  for (const y of [...rows.keys()].sort((a, b) => b - a)) { // Sort descending (top to bottom)
-    const row = rows.get(y).sort((a, b) => a.x - b.x);
-    lines.push({ y, items: row, text: row.map(r => r.text).join(' ').trim() });
-  }
-  return lines;
-}
-
-// Helper to parse European number format
-function parseEuropeanNumber(str) {
-  if (!str || typeof str !== 'string') return null;
-  const cleanStr = str.replace(/\s|\u202f/g, '').replace(/\./g, '').replace(',', '.');
-  const v = Number(cleanStr);
-  return Number.isFinite(v) ? v : null;
-}
-
 // Helper function to extract right-side data (price/date/value)
 function extractRightSideData(rightItems, text, boundaries, position) {
   // Extract date from text first

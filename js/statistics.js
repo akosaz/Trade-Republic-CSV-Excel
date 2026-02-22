@@ -1,20 +1,5 @@
 /* ===================== Statistik-Funktionen ===================== */
 
-const MONTH_MAP = {
-  jan: 0, januar: 0,
-  feb: 1, februar: 1,
-  mär: 2, märz: 2, mar: 2, maerz: 2,
-  apr: 3, april: 3,
-  mai: 4,
-  jun: 5, juni: 5,
-  jul: 6, juli: 6,
-  aug: 7, august: 7,
-  sep: 8, sept: 8, september: 8,
-  okt: 9, oktober: 9,
-  nov: 10, november: 10,
-  dez: 11, dezember: 11
-};
-
 let chartIdCounter = 0;
 
 function uniqueChartId(prefix = 'chart') {
@@ -34,20 +19,6 @@ function parseEuro(value) {
     .replace(/[^\d.-]/g, '');
   const parsed = parseFloat(normalized);
   return Number.isFinite(parsed) ? parsed : 0;
-}
-
-function parseGermanDate(value) {
-  if (!value) return null;
-  const parts = value.trim().split(/\s+/);
-  if (parts.length < 3) return null;
-
-  const day = parseInt(parts[0], 10);
-  const monthKey = parts[1].toLowerCase().replace('.', '');
-  const year = parseInt(parts[2], 10);
-  const month = MONTH_MAP[monthKey];
-
-  if (!Number.isInteger(day) || !Number.isInteger(year) || month == null) return null;
-  return new Date(year, month, day);
 }
 
 function formatEuro(value) {

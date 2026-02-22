@@ -53,25 +53,6 @@ function scrollToResultsSummary() {
   }
 }
 
-/* ===================== Initialize Debug Logging Early ===================== */
-// Initialize debug logging function before anything else runs
-if (typeof window.debugLog === 'undefined') {
-  window.debugLog = (message) => {
-    const t = new Date().toISOString().slice(11, 19);
-    const logLine = `[${t}] ${message}`;
-    console.log(logLine);
-    
-    const el = document.getElementById("debug");
-    if (el) {
-      // Escape HTML to prevent injection
-      const escaped = String(message).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      el.innerHTML += `[${t}] ${escaped.replace(/\n/g, '<br>')}<br>`;
-      // Auto-scroll to bottom
-      el.scrollTop = el.scrollHeight;
-    }
-  };
-}
-
 /* ===================== File Handling ===================== */
 const processFile = (file) => {
   if (!file) {
@@ -105,22 +86,6 @@ async function runAnalysis() {
   applyRunButtonProcessing();
   $("status").textContent = "Analysiere PDF …";
   const debugEl = $("debug");
-  // Initialize debug logging function early - writes to both console and UI
-  window.debugLog = (message) => {
-    const t = new Date().toISOString().slice(11, 19);
-    const logLine = `[${t}] ${message}`;
-    console.log(logLine);
-    
-    const el = $("debug");
-    if (el) {
-      // Escape HTML to prevent injection
-      const escaped = String(message).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      el.innerHTML += `[${t}] ${escaped.replace(/\n/g, '<br>')}<br>`;
-      // Auto-scroll to bottom
-      el.scrollTop = el.scrollHeight;
-    }
-  };
-  
   if (debugEl) {
     debugEl.innerHTML = "";
     window.debugLog('Debug logging initialized');

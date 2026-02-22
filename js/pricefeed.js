@@ -147,8 +147,7 @@
     // Accepts formats like "03 März 2025" or "03 Feb. 2025"
     const m = dateStr && dateStr.match(/(\d{1,2})\s+([^\s.]+)\.??\s+(\d{4})/);
     if (!m) return null;
-    const months = { 'Januar':0,'Jan.':0,'Februar':1,'Feb.':1,'März':2,'Mär.':2,'Mrz':2,'April':3,'Apr.':3,'Mai':4,'Juni':5,'Jun.':5,'Juli':6,'Jul.':6,'August':7,'Aug.':7,'September':8,'Sep.':8,'Sept.':8,'Oktober':9,'Okt.':9,'November':10,'Nov.':10,'Dezember':11,'Dez.':11 };
-    const d = parseInt(m[1], 10), mon = months[m[2]] ?? 0, y = parseInt(m[3], 10);
+    const d = parseInt(m[1], 10), mon = monthIndex(m[2]) ?? 0, y = parseInt(m[3], 10);
     const dt = new Date(y, mon, d);
     return dt.toISOString().slice(0,10);
   }

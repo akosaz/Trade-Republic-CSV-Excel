@@ -10,30 +10,6 @@ function formatNumber(value) {
 }
 
 function parseSecurities(pages) {
-  // --- helpers ---
-  const strip = s => (s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
-  const toNumberEU = s => {
-    if (!s) return null;
-    s = s.replace(/\s|\u202f/g,"").replace(/\./g,"").replace(",",".");
-    const v = Number(s);
-    return Number.isFinite(v) ? v : null;
-  };
-  // Group page items into lines by y (like I did in Python)
-  const groupLines = (items, eps=1) => {
-    const rows = new Map();
-    for (const it of items) {
-      const y = Math.round(it.y/eps)*eps;
-      if (!rows.has(y)) rows.set(y, []);
-      rows.get(y).push(it);
-    }
-    const lines = [];
-    for (const y of [...rows.keys()].sort((a,b)=>a-b)) {
-      const row = rows.get(y).sort((a,b)=>a.x-b.x);
-      lines.push({ y, text: row.map(r=>r.str).join(" ").trim() });
-    }
-    return lines;
-  };
-
   // --- regex anchors (robust to missing spaces, fractional qty, EU numbers) ---
   const QTY_LINE = /^\s*([\d.]+,\d{2,6}|\d+)\s*(Stk\.?|Nominale)\b/i;
   // Updated TAIL pattern to handle format: price total (without date)
@@ -44,7 +20,7 @@ function parseSecurities(pages) {
   const SKIP = /(POSITIONEN|STK\.?\s*\/\s*NOMINALE|KURS PRO ST[ÜU]CK|KURSWERT IN EUR|DEPOTAUSZUG|SEITE)/i;
 
   const records = [];
-  const allLines = pages.flatMap(pg => groupLines(pg));
+  const allLines = pages.flatMap(pg => groupItemsIntoLines(pg, 1, { textKey: 'str', descending: false }));
 
   console.log('=== PARSING SECURITIES PDF ===');
   console.log('Total lines found:', allLines.length);
@@ -62,18 +38,18 @@ function parseSecurities(pages) {
       // Try to match pattern with date first
       let t = TAIL_WITH_DATE.exec(text);
       if (t) {
-        price     = toNumberEU(t[1]);
+        price     = parseEuropeanNumber(t[1]);
         priceDate = t[2];
-        total     = toNumberEU(t[3]);
+        total     = parseEuropeanNumber(t[3]);
         namePart  = text.slice(0, t.index).trim();
         console.log('Extracted with date: price=', price, 'date=', priceDate, 'total=', total);
       } else {
         // Try pattern without date: price total
         t = TAIL.exec(text);
         if (t) {
-          price     = toNumberEU(t[1]);
+          price     = parseEuropeanNumber(t[1]);
           priceDate = "15.09.2025"; // Use document date as fallback
-          total     = toNumberEU(t[2]);
+          total     = parseEuropeanNumber(t[2]);
           namePart  = text.slice(0, t.index).trim();
           console.log('Extracted without date: price=', price, 'total=', total);
         } else {
@@ -84,7 +60,7 @@ function parseSecurities(pages) {
       namePart = namePart.replace(QTY_LINE, "").replace(/^[.\s]+/, "").trim();
 
       records.push({
-        quantity: toNumberEU(qtyStr),
+        quantity: parseEuropeanNumber(qtyStr),
         unit: /^stk/i.test(unit) ? "Stk" : unit,
         name: namePart,
         nameExtra: "",
@@ -363,25 +339,6 @@ function calculatePnL(tradingTransactions) {
   };
 }
 
-function parseGermanDate(dateStr) {
-  // Parse dates like "04 März 2021"
-  const months = {
-    'Januar': 0, 'Februar': 1, 'März': 2, 'April': 3, 'Mai': 4, 'Juni': 5,
-    'Juli': 6, 'August': 7, 'September': 8, 'Oktober': 9, 'November': 10, 'Dezember': 11,
-    'Jan.': 0, 'Feb.': 1, 'Mär.': 2, 'Apr.': 3, 'Mai.': 4, 'Jun.': 5,
-    'Jul.': 6, 'Aug.': 7, 'Sep.': 8, 'Okt.': 9, 'Nov.': 10, 'Dez.': 11,
-    'Sept.': 8
-  };
-  
-  const match = dateStr.match(/(\d{1,2})\s+([^\s.]+)\.?\s+(\d{4})/);
-  if (!match) return new Date();
-  
-  const [, day, monthName, year] = match;
-  const month = months[monthName];
-  
-  return new Date(parseInt(year), month || 0, parseInt(day));
-}
-
 function createTradingCharts(tradingData, tradingTransactions) {
   const container = document.createElement('div');
   container.className = 'grid gap-6 md:grid-cols-2';
@@ -534,6 +491,7 @@ function renderTradingCharts(tradingData, tradingTransactions) {
         const monthlyData = {};
         tradingTransactions.forEach(tx => {
           const date = parseGermanDate(tx.date);
+          if (!date) return;
           const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
           if (!monthlyData[monthKey]) {
             monthlyData[monthKey] = { buys: 0, sells: 0, buyVolume: 0, sellVolume: 0 };
