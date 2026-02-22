@@ -1,0 +1,7 @@
+.git
+.github
+.claude
+input/
+*.md
+.gitignore
+.DS_Store

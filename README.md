@@ -28,6 +28,23 @@ Open-source browser tool that converts Trade Republic account statements (PDF) i
 - `js/parser.js` is kept reusable so you can import it elsewhere if needed.
 - Styles rely on Tailwind via CDN plus `styles.css` for custom tweaks.
 
+## Docker
+
+Run the converter without cloning the repository:
+
+```bash
+docker build -t tr-converter .
+docker run -d -p 8080:80 tr-converter
+```
+
+Or use docker-compose:
+
+```bash
+docker-compose up -d
+```
+
+Then open `http://localhost:8080`.
+
 ## Roadmap Ideas
 - Add automated tests using PDF fixtures.
 - Provide language-specific parser overrides.
