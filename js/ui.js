@@ -97,10 +97,6 @@ function createTabNavigationWithTrading(configOrCash, mmfComponent, tradingCompo
   return container;
 }
 
-function createTabNavigation(cashComponent, mmfComponent) {
-  return createTabNavigationWithTrading({ cash: cashComponent, mmf: mmfComponent });
-}
-
 function renderTradingComponent(tradingData, tradingTransactions) {
   const container = document.createElement('div');
   container.className = 'space-y-6';

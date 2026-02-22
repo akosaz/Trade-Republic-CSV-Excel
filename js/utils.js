@@ -4,7 +4,8 @@ const log = (m) => {
   const debugEl = $("debug");
   if (!debugEl) return;
   const t = new Date().toISOString().slice(11, 19);
-  debugEl.innerHTML += `[${t}] ${m}<br>`;
+  const escaped = String(m).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  debugEl.innerHTML += `[${t}] ${escaped}<br>`;
 };
 
 let pdf = null;
@@ -44,17 +45,6 @@ const month = {
   Dic: 11, Dicembre: 11,
 };
 
-// Debug toggle functionality (kept for backwards compatibility)
-const dbgToggle = $("dbg");
-if (dbgToggle) {
-  dbgToggle.onchange = (e) => {
-    const debugEl = $("debug");
-    if (debugEl) {
-      debugEl.style.display = e.target.checked ? "block" : "none";
-    }
-  };
-}
-
 // Money field keys for formatting
 const moneyKeys = [
   "incoming",
@@ -74,14 +64,3 @@ const moneyKeys = [
 /* ===================== PDF.js Init ===================== */
 pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.worker.min.js";
 
-/* ===================== PDF Processing Functions ===================== */
-async function items(pn) {
-  const page = await pdf.getPage(pn), tc = await page.getTextContent();
-  return tc.items
-    .filter(t => t.str.trim())
-    .map(t => {
-      const [, , , , x, y] = t.transform;
-      return { str: t.str, x: Math.round(x), y: Math.round(y), x2: Math.round(x + t.width) };
-    })
-    .filter(t => t.y > 50);
-} 

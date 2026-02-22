@@ -605,62 +605,6 @@ function renderTradingCharts(tradingData, tradingTransactions) {
   }, 100);
 }
 
-function createTradingStatsSummary(tradingData) {
-  if (!tradingData || tradingData.pnlSummary.length === 0) {
-    return '<div class="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600 shadow-sm">Keine Trading-Transaktionen gefunden</div>';
-  }
-
-  const formatCurrency = value => value.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
-  const valueTone = value => value >= 0 ? 'text-emerald-600' : 'text-rose-600';
-  const createCard = (icon, label, value, tone = 'text-slate-900') => `
-    <div class="flex items-start justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
-      <span class="flex items-center gap-2 text-sm font-medium text-slate-600">
-        <i data-feather="${icon}"></i>
-        ${label}
-      </span>
-      <span class="text-sm font-semibold ${tone}">${value}</span>
-    </div>
-  `;
-
-  const cards = [
-    createCard('briefcase', 'Aktuell investiert:', formatCurrency(tradingData.totalInvested)),
-    createCard('dollar-sign', 'Realisierte Gewinne/Verluste:', formatCurrency(tradingData.totalRealized), valueTone(tradingData.totalRealized)),
-    createCard('arrow-down-up', 'Netto Cash Flow:', formatCurrency(tradingData.totalNetCashFlow), valueTone(tradingData.totalNetCashFlow)),
-    createCard('trending-up', 'Offene Positionen:', tradingData.openPositions),
-    createCard('check-circle', 'Geschlossene Positionen:', tradingData.closedPositions),
-    createCard('repeat', 'Anzahl Trades:', tradingData.totalTrades),
-    createCard('layers', 'Gehandelte Aktien:', tradingData.pnlSummary.length),
-    createCard('bar-chart-2', 'Gesamtvolumen:', formatCurrency(tradingData.totalVolume))
-  ];
-
-  const html = `
-    <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-6">
-      <header class="space-y-1">
-        <h3 class="text-lg font-semibold text-slate-900">Trading Performance Übersicht</h3>
-      </header>
-      <div class="grid gap-3 md:grid-cols-2">
-        ${cards.join('')}
-      </div>
-      <div class="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-        <p class="font-semibold text-slate-900">Erläuterung</p>
-        <ul class="mt-2 space-y-1 list-disc pl-5">
-          <li><strong>Aktuell investiert:</strong> Geld, das noch in Aktien steckt (offene Positionen)</li>
-          <li><strong>Realisierte Gewinne/Verluste:</strong> Tatsächliche Gewinne/Verluste aus verkauften Positionen</li>
-          <li><strong>Netto Cash Flow:</strong> Verkäufe minus Käufe (negativ = mehr gekauft als verkauft)</li>
-        </ul>
-      </div>
-    </section>
-  `;
-
-  setTimeout(() => {
-    if (typeof feather !== 'undefined') {
-      feather.replace();
-    }
-  }, 100);
-
-  return html;
-}
-
 function createEnhancedTradingStatsSummary(tradingData) {
   if (!tradingData || tradingData.pnlSummary.length === 0) {
     return '<div class="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600 shadow-sm">Keine Trading-Transaktionen gefunden</div>';
